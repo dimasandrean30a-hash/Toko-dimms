@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Toko Online Dimas</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        header {
+            background: white;
+            padding: 20px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            margin-bottom: 30px;
+            text-align: center;
+        }
+
+        h1 {
+            color: #667eea;
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        .tagline {
+            color: #666;
+            font-size: 1.1em;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 30px;
+            justify-content: center;
+        }
+
+        .tab {
+            background: white;
+            padding: 12px 30px;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 1em;
+            font-weight: bold;
+            transition: all 0.3s;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .tab:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 7px 20px rgba(0,0,0,0.2);
+        }
+
+        .tab.active {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .products {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 25px;
+            margin-bottom: 30px;
+        }
+
+        .product-card {
+            background: white;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+
+        .product-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 15px 40px rgba(0,0,0,0.3);
+        }
+
+        .product-image {
+            width: 100%;
+            height: 200px;
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 4em;
+        }
+
+        .product-info {
+            padding: 20px;
+        }
+
+        .product-name {
+            font-size: 1.3em;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 10px;
+        }
+
+        .product-desc {
+            color: #666;
+            margin-bottom: 15px;
+            font-size: 0.9em;
+        }
+
+        .product-price {
+            font-size: 1.5em;
+            color: #667eea;
+            font-weight: bold;
+            margin-bottom: 15px;
+        }
+
+        .btn-beli {
+            width: 100%;
+            padding: 12px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1em;
+            font-weight: bold;
+            transition: all 0.3s;
+        }
+
+        .btn-beli:hover {
+            transform: scale(1.05);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .cart {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: white;
+            padding: 15px 25px;
+            border-radius: 50px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            cursor: pointer;
+            font-weight: bold;
+            color: #667eea;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            transition: all 0.3s;
+        }
+
+        .cart:hover {
+            transform: scale(1.1);
+        }
+
+        .cart-count {
+            background: #f5576c;
+            color: white;
+            border-radius: 50%;
+            width: 25px;
+            height: 25px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.9em;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 1.8em;
+            }
+            
+            .products {
+                grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+                gap: 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🛍️ TOKO DIMAS</h1>
+            <p class="tagline">Koleksi Pakaian & Sepatu Berkualitas</p>
+        </header>
+
+        <div class="tabs">
+            <button class="tab active" onclick="showCategory('semua')">Semua</button>
+            <button class="tab" onclick="showCategory('pakaian')">Pakaian</button>
+            <button class="tab" onclick="showCategory('sepatu')">Sepatu</button>
+        </div>
+
+        <div class="products" id="productList"></div>
+
+        <div class="cart" onclick="showCart()">
+            🛒 Keranjang
+            <div class="cart-count" id="cartCount">0</div>
+        </div>
+    </div>
+
+    <script>
+        const products = [
+            {
+                id: 1,
+                name: 'Kaos Polos Premium',
+                category: 'pakaian',
+                price: 75000,
+                desc: 'Kaos cotton combed 30s, nyaman dan adem',
+                icon: '👕'
+            },
+            {
+                id: 2,
+                name: 'Kemeja Formal',
+                category: 'pakaian',
+                price: 150000,
+                desc: 'Kemeja formal untuk acara resmi',
+                icon: '👔'
+            },
+            {
+                id: 3,
+                name: 'Jaket Hoodie',
+                category: 'pakaian',
+                price: 200000,
+                desc: 'Jaket hoodie hangat dan stylish',
+                icon: '🧥'
+            },
+            {
+                id: 4,
+                name: 'Celana Jeans',
+                category: 'pakaian',
+                price: 180000,
+                desc: 'Celana jeans denim berkualitas',
+                icon: '👖'
+            },
+            {
+                id: 5,
+                name: 'Celana Chino',
+                category: 'pakaian',
+                price: 165000,
+                desc: 'Celana chino casual dan formal',
+                icon: '👖'
+            },
+            {
+                id: 6,
+                name: 'Polo Shirt',
+                category: 'pakaian',
+                price: 95000,
+                desc: 'Polo shirt casual premium',
+                icon: '👕'
+            },
+            {
+                id: 7,
+                name: 'Sneakers Casual',
+                category: 'sepatu',
+                price: 250000,
+                desc: 'Sneakers casual untuk sehari-hari',
+                icon: '👟'
+            },
+            {
+                id: 8,
+                name: 'Sepatu Formal',
+                category: 'sepatu',
+                price: 300000,
+                desc: 'Sepatu pantofel untuk acara formal',
+                icon: '👞'
+            },
+            {
+                id: 9,
+                name: 'Sepatu Olahraga',
+                category: 'sepatu',
+                price: 350000,
+                desc: 'Sepatu running dengan teknologi terbaru',
+                icon: '👟'
+            },
+            {
+                id: 10,
+                name: 'Sandal Slip On',
+                category: 'sepatu',
+                price: 120000,
+                desc: 'Sandal slip on santai dan nyaman',
+                icon: '🩴'
+            },
+            {
+                id: 11,
+                name: 'Boots Kulit',
+                category: 'sepatu',
+                price: 450000,
+                desc: 'Boots kulit asli berkualitas tinggi',
+                icon: '🥾'
+            },
+            {
+                id: 12,
+                name: 'Sepatu Slip On',
+                category: 'sepatu',
+                price: 200000,
+                desc: 'Sepatu slip on praktis dan stylish',
+                icon: '👞'
+            }
+        ];
+
+        let cart = [];
+        let currentCategory = 'semua';
+
+        function formatRupiah(angka) {
+            return 'Rp ' + angka.toLocaleString('id-ID');
+        }
+
+        function renderProducts() {
+            const productList = document.getElementById('productList');
+            const filteredProducts = currentCategory === 'semua' 
+                ? products 
+                : products.filter(p => p.category === currentCategory);
+
+            productList.innerHTML = filteredProducts.map(product => `
+                <div class="product-card">
+                    <div class="product-image">${product.icon}</div>
+                    <div class="product-info">
+                        <div class="product-name">${product.name}</div>
+                        <div class="product-desc">${product.desc}</div>
+                        <div class="product-price">${formatRupiah(product.price)}</div>
+                        <button class="btn-beli" onclick="addToCart(${product.id})">
+                            Tambah ke Keranjang
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function showCategory(category) {
+            currentCategory = category;
+            renderProducts();
+            
+            document.querySelectorAll('.tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            event.target.classList.add('active');
+        }
+
+        function addToCart(productId) {
+            const product = products.find(p => p.id === productId);
+            cart.push(product);
+            updateCartCount();
+            alert(`${product.name} berhasil ditambahkan ke keranjang!`);
+        }
+
+        function updateCartCount() {
+            document.getElementById('cartCount').textContent = cart.length;
+        }
+
+        function showCart() {
+            if (cart.length === 0) {
+                alert('Keranjang belanja Anda masih kosong!');
+                return;
+            }
+
+            const total = cart.reduce((sum, item) => sum + item.price, 0);
+            const items = cart.map(item => `- ${item.name}: ${formatRupiah(item.price)}`).join('\n');
+            
+            alert(`KERANJANG BELANJA\n\n${items}\n\nTotal: ${formatRupiah(total)}`);
+        }
+
+        renderProducts();
+    </script>
+</body>
+</html>
